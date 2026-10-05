@@ -24,9 +24,9 @@ export const getRandomQuote = (req, res) => {
 
 
 export const getQuoteById = (req, res) => {
-    const id = parseInt(req.params.id, 10);
+    const id = Number(req.params.id);
 
-    if(Number.isNaN(id)) {
+    if(!Number.isInteger(id)) {
         return res.status(400).json({
             message: 'Ungültige ID'
         });
@@ -44,8 +44,9 @@ export const getQuoteById = (req, res) => {
 
 
 export const createQuote = (req, res) => {
-    const text = req.body.text?.trim();
-    const author = req.body.author?.trim();
+    const { text: rawText, author: rawAuthor } = req.body ?? {};
+    const text = typeof rawText === 'string' ? rawText.trim() : '';
+    const author = typeof rawAuthor === 'string' ? rawAuthor.trim() : '';
 
     if(!text) {
         return res.status(400).json({
